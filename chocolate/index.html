@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChocoLux - Premium Chocolates</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: #1a1a1a;
+            --bg-hover: #222222;
+            --accent: #c8860a;
+            --accent-light: #e8a020;
+            --accent-dark: #8b5e08;
+            --text-primary: #f0e6d3;
+            --text-secondary: #a89070;
+            --text-muted: #6b5a45;
+            --border: #2a2a2a;
+            --border-accent: #3a2a1a;
+            --success: #4caf50;
+            --error: #f44336;
+            --warning: #ff9800;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+        /* ===== LOADING ===== */
+        #loadingScreen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            transition: opacity 0.5s;
+        }
+
+        .ld-icon { font-size: 4rem; animation: pulse 1s infinite; }
+
+        @keyframes pulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .ld-bar { width: 200px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+
+        .ld-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            animation: ldFill 2s ease forwards;
+        }
+
+        @keyframes ldFill { from{width:0} to{width:100%} }
+
+        .ld-text { color: var(--text-secondary); font-size: 0.82rem; letter-spacing: 3px; text-transform: uppercase; }
+
+        /* ===== LOGIN ===== */
+        #loginPage {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0f00 50%, #0a0a0a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-accent);
+            border-radius: 24px;
+            padding: 45px 40px;
+            width: 420px;
+            max-width: 95vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 30px rgba(200,134,10,0.1);
+            animation: fadeUp 0.6s ease;
+        }
+
+        @keyframes fadeUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .login-logo { text-align: center; margin-bottom: 30px; }
+        .login-logo .lg-ico { font-size: 3.5rem; display: block; margin-bottom: 10px; animation: pulse 2s infinite; }
+        .login-logo h1 { font-size: 1.8rem; color: var(--accent); letter-spacing: 4px; font-weight: 800; }
+        .login-logo p { color: var(--text-muted); font-size: 0.72rem; letter-spacing: 2px; margin-top: 4px; }
+
+        .tabs { display: flex; background: var(--bg-secondary); border-radius: 12px; padding: 4px; margin-bottom: 26px; gap: 4px; }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active { background: var(--accent); color: #000; }
+
+        .f-panel { display: none; }
+        .f-panel.active { display: block; }
+
+        .fg { margin-bottom: 17px; }
+
+        .fg label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 7px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .iw { position: relative; }
+
+        .ii {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.93rem;
+        }
+
+        .fi {
+            width: 100%;
+            padding: 13px 13px 13px 40px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .fi:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,134,10,0.12); }
+
+        .eye-btn {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.93rem;
+            color: var(--text-muted);
+        }
+
+        .sub-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: none;
+            border-radius: 12px;
+            color: #000;
+            font-size: 0.93rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 6px;
+        }
+
+        .sub-btn:hover {
+            background: linear-gradient(135deg, var(--accent-light), var(--accent));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(200,134,10,0.35);
+        }
+
+        .divider {
+            text-align: center;
+            color: var(--text-muted);
+            margin: 17px 0;
+            font-size: 0.8rem;
+            position: relative;
+        }
+
+        .divider::before,.divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 37%;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+
+        .social-row { display: flex; gap: 10px; }
+
+        .soc-btn {
+            flex: 1;
+            padding: 11px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.83rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .soc-btn:hover { border-color: var(--accent); background: var(--bg-hover); }
+
+        .forgot { text-align: right; margin-top: -12px; margin-bottom: 16px; }
+        .forgot a { color: var(--accent); font-size: 0.76rem; text-decoration: none; cursor: pointer; }
+
+        /* ===== NOTIFICATIONS ===== */
+        #notifBox {
+            position: fixed;
+            top: 80px;
+            right: 18px;
+            z-index: 9500;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 330px;
+        }
+
+        .notif {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 14px 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+            animation: nIn 0.35s ease;
+            position: relative;
+            overflow: hidden;
+            border-left: 4px solid var(--accent);
+        }
+
+        .notif.success { border-left-color: var(--success); }
+        .notif.error { border-left-color: var(--error); }
+        .notif.warning { border-left-color: var(--warning); }
+
+        @keyframes nIn {
+            from { transform: translateX(80px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .n-ico { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+        .n-body { flex: 1; }
+        .n-title { font-size: 0.86rem; font-weight: 700; margin-bottom: 2px; }
+        .n-msg { font-size: 0.77rem; color: var(--text-secondary); line-height: 1.4; }
+
+        .n-x {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .n-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: var(--accent);
+            animation: nBar 4s linear forwards;
+        }
+
+        .notif.success .n-bar { background: var(--success); }
+        .notif.error .n-bar { background: var(--error); }
+        .notif.warning .n-bar { background: var(--warning); }
+
+        @keyframes nBar { from{width:100%} to{width:0} }
+
+        /* ===== MAIN SITE ===== */
+        #mainSite { display: none; }
+
+        .promo-bar {
+            background: linear-gradient(90deg, var(--accent-dark), var(--accent), var(--accent-dark));
+            padding: 9px;
+            text-align: center;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #000;
+            letter-spacing: 0.5px;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            background: rgba(10,10,10,0.97);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-accent);
+            padding: 0 28px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .nav-brand .b-ico { font-size: 1.7rem; }
+        .nav-brand .b-name { font-size: 1.3rem; font-weight: 800; color: var(--accent); letter-spacing: 2px; }
+
+        .nav-links { display: flex; gap: 24px; list-style: none; }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.87rem;
+            font-weight: 500;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover { color: var(--accent); }
+
+        .nav-right { display: flex; align-items: center; gap: 11px; }
+
+        .srch-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 7px 14px;
+            gap: 7px;
+            transition: border-color 0.3s;
+        }
+
+        .srch-box:focus-within { border-color: var(--accent); }
+
+        .srch-box input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            width: 130px;
+        }
+
+        .srch-box input::placeholder { color: var(--text-muted); }
+
+        .ni-btn {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+
+        .ni-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .n-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: var(--accent);
+            color: #000;
+            border-radius: 50%;
+            width: 17px;
+            height: 17px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .u-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 5px 13px 5px 5px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            position: relative;
+        }
+
+        .u-btn:hover { border-color: var(--accent); }
+
+        .u-ava {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #000;
+        }
+
+        .u-name { font-size: 0.82rem; color: var(--text-primary); }
+
+        .u-dd {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            width: 210px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-8px);
+            transition: all 0.25s;
+            z-index: 600;
+        }
+
+        .u-dd.show { opacity: 1; pointer-events: all; transform: translateY(0); }
+
+        .dd-head { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+        .dd-nm { font-size: 0.9rem; font-weight: 700; }
+        .dd-em { font-size: 0.72rem; color: var(--text-muted); }
+
+        .dd-item {
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+            transition: background 0.2s;
+        }
+
+        .dd-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+        .dd-item.red:hover { color: var(--error); }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: calc(100vh - 100px);
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0800 45%, #0a0a0a 100%);
+            display: flex;
+            align-items: center;
+            padding: 60px 70px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 65% 50%, rgba(200,134,10,0.07) 0%, transparent 65%);
+        }
+
+        .hero-txt { position: relative; z-index: 1; max-width: 640px; }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(200,134,10,0.12);
+            border: 1px solid rgba(200,134,10,0.3);
+            border-radius: 22px;
+            padding: 5px 14px;
+            font-size: 0.76rem;
+            color: var(--accent);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 { font-size: 3.8rem; font-weight: 900; line-height: 1.1; margin-bottom: 17px; }
+
+        .hero h1 .gold {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p { color: var(--text-secondary); font-size: 1.02rem; line-height: 1.7; margin-bottom: 30px; max-width: 470px; }
+
+        .hero-btns { display: flex; gap: 13px; flex-wrap: wrap; }
+
+        .btn-gold {
+            padding: 13px 30px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: none;
+            border-radius: 50px;
+            color: #000;
+            font-size: 0.93rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(200,134,10,0.38);
+            background: linear-gradient(135deg, var(--accent-light), var(--accent));
+        }
+
+        .btn-ghost {
+            padding: 13px 30px;
+            background: transparent;
+            border: 2px solid var(--accent);
+            border-radius: 50px;
+            color: var(--accent);
+            font-size: 0.93rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-ghost:hover { background: rgba(200,134,10,0.1); transform: translateY(-3px); }
+
+        .hero-stats { display: flex; gap: 35px; margin-top: 44px; }
+        .stat-val { font-size: 1.65rem; font-weight: 800; color: var(--accent); display: block; }
+        .stat-lbl { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+
+        .hero-deco {
+            position: absolute;
+            right: 60px;
+            font-size: 17rem;
+            opacity: 0.06;
+            animation: hFloat 5s ease-in-out infinite;
+        }
+
+        @keyframes hFloat {
+            0%,100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-18px) rotate(5deg); }
+        }
+
+        /* ===== SECTIONS ===== */
+        .sec { padding: 72px 52px; }
+        .sec.dark { background: var(--bg-secondary); }
+
+        .sec-hd { text-align: center; margin-bottom: 52px; }
+
+        .sec-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(200,134,10,0.1);
+            border: 1px solid rgba(200,134,10,0.22);
+            border-radius: 22px;
+            padding: 5px 13px;
+            font-size: 0.71rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 13px;
+        }
+
+        .sec-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 12px; }
+        .sec-sub { color: var(--text-secondary); font-size: 0.95rem; max-width: 470px; margin: 0 auto; line-height: 1.7; }
+
+        /* FLASH SALE */
+        .flash-bar {
+            background: linear-gradient(135deg, #1a0000, #1a0800);
+            border: 1px solid rgba(244,67,54,0.22);
+            border-radius: 17px;
+            padding: 20px 26px;
+            margin-bottom: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .fl-left { display: flex; align-items: center; gap: 15px; }
+        .fl-ico { font-size: 2.3rem; }
+        .fl-title { font-size: 1.25rem; font-weight: 800; color: #f44336; }
+        .fl-sub { font-size: 0.8rem; color: var(--text-secondary); }
+
+        .countdown { display: flex; gap: 7px; align-items: center; }
+
+        .cd-unit {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 8px 12px;
+            text-align: center;
+            min-width: 50px;
+        }
+
+        .cd-val { font-size: 1.35rem; font-weight: 800; color: var(--accent); display: block; }
+        .cd-lbl { font-size: 0.57rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+        .cd-sep { font-size: 1.35rem; font-weight: 800; color: var(--text-muted); padding-bottom: 5px; }
+
+        /* CATEGORY FILTER */
+        .cat-filter {
+            display: flex;
+            gap: 9px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 42px;
+        }
+
+        .cat-btn {
+            padding: 8px 21px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: all 0.25s;
+        }
+
+        .cat-btn:hover,.cat-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #000;
+            font-weight: 700;
+        }
+
+        /* PRODUCT GRID */
+        .prod-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 21px;
+        }
+
+        .prod-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+            cursor: pointer;
+        }
+
+        .prod-card:hover {
+            transform: translateY(-7px);
+            border-color: var(--border-accent);
+            box-shadow: 0 16px 45px rgba(0,0,0,0.5), 0 0 25px rgba(200,134,10,0.08);
+        }
+
+        .prod-img {
+            height: 188px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1000, #0d0800);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prod-emo {
+            font-size: 5rem;
+            transition: transform 0.35s;
+            filter: drop-shadow(0 8px 18px rgba(200,134,10,0.25));
+        }
+
+        .prod-card:hover .prod-emo { transform: scale(1.15) rotate(-5deg); }
+
+        .p-badges {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .p-tag {
+            padding: 3px 9px;
+            border-radius: 22px;
+            font-size: 0.61rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .t-hot { background: #f44336; color: #fff; }
+        .t-new { background: #4caf50; color: #000; }
+        .t-sale { background: var(--accent); color: #000; }
+        .t-lim { background: #9c27b0; color: #fff; }
+
+        .w-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            border-radius: 50%;
+            width: 33px;
+            height: 33px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.92rem;
+            transition: background 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .w-btn:hover { background: rgba(200,134,10,0.35); }
+
+        .prod-info { padding: 17px; }
+        .p-cat { font-size: 0.67rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+        .p-name { font-size: 0.98rem; font-weight: 700; margin-bottom: 6px; }
+        .p-desc { font-size: 0.77rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 11px; }
+
+        .p-rating { display: flex; align-items: center; gap: 6px; margin-bottom: 13px; }
+        .stars { color: var(--accent); font-size: 0.77rem; }
+        .r-num { font-size: 0.77rem; color: var(--text-secondary); font-weight: 600; }
+        .r-cnt { font-size: 0.71rem; color: var(--text-muted); }
+
+        .p-foot { display: flex; align-items: center; justify-content: space-between; }
+
+        .p-price-wrap { display: flex; flex-direction: column; }
+        .p-price { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+        .p-old { font-size: 0.77rem; color: var(--text-muted); text-decoration: line-through; }
+
+        .add-btn {
+            padding: 9px 17px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: none;
+            border-radius: 11px;
+            color: #000;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .add-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(200,134,10,0.38); }
+
+        /* FEATURES */
+        .feat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .feat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 26px 20px;
+            text-align: center;
+            transition: all 0.35s;
+        }
+
+        .feat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+            box-shadow: 0 0 22px rgba(200,134,10,0.14);
+        }
+
+        .f-ico { font-size: 2.2rem; margin-bottom: 12px; display: block; }
+        .f-title { font-size: 0.93rem; font-weight: 700; margin-bottom: 6px; }
+        .f-desc { font-size: 0.77rem; color: var(--text-muted); line-height: 1.6; }
+
+        /* TESTIMONIALS */
+        .testi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .testi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 26px;
+            transition: all 0.3s;
+        }
+
+        .testi-card:hover { border-color: var(--border-accent); transform: translateY(-3px); }
+
+        .t-quote { font-size: 1.7rem; color: var(--accent); opacity: 0.4; margin-bottom: 9px; }
+        .t-text { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 17px; font-style: italic; }
+        .t-author { display: flex; align-items: center; gap: 11px; }
+
+        .a-ava {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .a-name { font-weight: 700; font-size: 0.87rem; }
+        .a-role { font-size: 0.71rem; color: var(--text-muted); }
+
+        /* NEWSLETTER */
+        .newsletter {
+            background: linear-gradient(135deg, #1a0800, #0a0a0a);
+            border-top: 1px solid var(--border-accent);
+            border-bottom: 1px solid var(--border-accent);
+            padding: 62px 52px;
+            text-align: center;
+        }
+
+        .newsletter h2 { font-size: 2.2rem; font-weight: 800; margin-bottom: 9px; }
+        .newsletter p { color: var(--text-secondary); margin-bottom: 26px; font-size: 0.95rem; }
+
+        .nl-form { display: flex; gap: 10px; max-width: 470px; margin: 0 auto; }
+
+        .nl-inp {
+            flex: 1;
+            padding: 13px 17px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .nl-inp:focus { border-color: var(--accent); }
+
+        .nl-btn {
+            padding: 13px 24px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: none;
+            border-radius: 11px;
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+
+        .nl-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 18px rgba(200,134,10,0.35); }
+
+        /* FOOTER */
+        .footer {
+            padding: 52px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 34px;
+            border-top: 1px solid var(--border);
+        }
+
+        .fb-name { font-size: 1.35rem; font-weight: 800; color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .fb-desc { color: var(--text-muted); font-size: 0.81rem; line-height: 1.7; margin-bottom: 17px; }
+
+        .soc-icons { display: flex; gap: 8px; }
+
+        .si {
+            width: 35px;
+            height: 35px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.93rem;
+            transition: all 0.25s;
+        }
+
+        .si:hover { border-color: var(--accent); }
+
+        .fc h4 { font-size: 0.78rem; font-weight: 700; color: var(--text-primary); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 17px; }
+
+        .fl { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+        .fl a { color: var(--text-muted); text-decoration: none; font-size: 0.81rem; transition: color 0.2s; cursor: pointer; }
+        .fl a:hover { color: var(--accent); }
+
+        .footer-btm { text-align: center; padding: 17px 52px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.77rem; }
+
+        /* ===== CART SIDEBAR ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.72);
+            z-index: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            backdrop-filter: blur(3px);
+        }
+
+        .overlay.show { opacity: 1; pointer-events: all; }
+
+        .cart-side {
+            position: fixed;
+            right: -440px;
+            top: 0;
+            bottom: 0;
+            width: 410px;
+            background: var(--bg-secondary);
+            z-index: 700;
+            transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+        }
+
+        .cart-side.show { right: 0; }
+
+        .side-head {
+            padding: 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .side-title { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 9px; }
+
+        .s-cnt-badge {
+            background: var(--accent);
+            color: #000;
+            border-radius: 50%;
+            width: 21px;
+            height: 21px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            transition: all 0.25s;
+        }
+
+        .close-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .cart-items { flex: 1; overflow-y: auto; padding: 18px; }
+
+        .cart-empty {
+            text-align: center;
+            padding: 55px 18px;
+        }
+
+        .ce-ico { font-size: 3.5rem; margin-bottom: 13px; opacity: 0.3; display: block; }
+        .ce-txt { color: var(--text-muted); font-size: 0.95rem; }
+
+        .cart-item {
+            display: flex;
+            gap: 13px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 11px;
+            animation: ciIn 0.3s ease;
+        }
+
+        @keyframes ciIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .ci-img {
+            width: 62px;
+            height: 62px;
+            background: linear-gradient(135deg, #1a1000, #0d0800);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.1rem;
+            flex-shrink: 0;
+        }
+
+        .ci-det { flex: 1; }
+        .ci-name { font-size: 0.88rem; font-weight: 700; margin-bottom: 3px; }
+        .ci-price { color: var(--accent); font-size: 0.97rem; font-weight: 700; margin-bottom: 9px; }
+
+        .qty-ctrl { display: flex; align-items: center; gap: 9px; }
+
+        .q-btn {
+            width: 27px;
+            height: 27px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.97rem;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .q-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .q-val { font-size: 0.88rem; font-weight: 700; min-width: 18px; text-align: center; }
+
+        .rm-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.97rem;
+            padding: 4px;
+            transition: color 0.2s;
+            align-self: flex-start;
+        }
+
+        .rm-btn:hover { color: var(--error); }
+
+        .cart-foot { padding: 18px 22px; border-top: 1px solid var(--border); }
+
+        .loyalty-strip {
+            background: rgba(200,134,10,0.08);
+            border: 1px solid rgba(200,134,10,0.2);
+            border-radius: 13px;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .ls-left { display: flex; align-items: center; gap: 9px; }
+        .ls-ico { font-size: 1.4rem; }
+        .ls-lbl { font-size: 0.78rem; color: var(--text-secondary); }
+        .ls-pts { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+        .ls-info { font-size: 0.72rem; color: var(--text-muted); }
+
+        .promo-row { display: flex; gap: 8px; margin-bottom: 14px; }
+
+        .promo-inp {
+            flex: 1;
+            padding: 10px 13px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.83rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .promo-inp:focus { border-color: var(--accent); }
+
+        .promo-apply {
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            color: var(--accent);
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .promo-apply:hover { background: rgba(200,134,10,0.1); }
+
+        .cart-summary {
+            background: var(--bg-card);
+            border-radius: 13px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .sum-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+        }
+
+        .sum-row.total {
+            border-top: 1px solid var(--border);
+            margin-top: 7px;
+            padding-top: 11px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .sum-row.total span:last-child { color: var(--accent); }
+
+        .ck-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: none;
+            border-radius: 13px;
+            color: #000;
+            font-size: 0.97rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .ck-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(200,134,10,0.38); }
+
+        /* ===== WISHLIST SIDEBAR ===== */
+        .wish-side {
+            position: fixed;
+            right: -420px;
+            top: 0;
+            bottom: 0;
+            width: 390px;
+            background: var(--bg-secondary);
+            z-index: 700;
+            transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+        }
+
+        .wish-side.show { right: 0; }
+
+        /* ===== MODALS ===== */
+        .modal-ov {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.82);
+            z-index: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            backdrop-filter: blur(7px);
+        }
+
+        .modal-ov.show { opacity: 1; pointer-events: all; }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 36px;
+            width: 500px;
+            max-width: 95vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: mPop 0.3s ease;
+        }
+
+        @keyframes mPop {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+        .modal-ttl { font-size: 1.3rem; font-weight: 800; }
+
+        /* CHECKOUT FORM */
+        .ck-form { }
+        .ck-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+        .ck-field { margin-bottom: 14px; }
+
+        .ck-field label { display: block; font-size: 0.77rem; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.5px; }
+
+        .ck-inp {
+            width: 100%;
+            padding: 11px 13px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .ck-inp:focus { border-color: var(--accent); }
+
+        .pay-methods { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; margin-bottom: 18px; }
+
+        .pay-m {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 11px;
+            padding: 11px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .pay-m span { display: block; font-size: 0.67rem; color: var(--text-secondary); margin-top: 3px; }
+        .pay-m.sel { border-color: var(--accent); background: rgba(200,134,10,0.1); }
+
+        .order-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: none;
+            border-radius: 13px;
+            color: #000;
+            font-size: 0.97rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+
+        .order-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(200,134,10,0.38); }
+
+        /* ORDER SUCCESS */
+        .ord-success { text-align: center; padding: 15px 0; }
+        .suc-ani { font-size: 4.5rem; margin-bottom: 17px; animation: sucBounce 0.6s ease; display: block; }
+
+        @keyframes sucBounce {
+            0% { transform: scale(0); }
+            60% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .ord-success h2 { font-size: 1.7rem; font-weight: 800; color: var(--success); margin-bottom: 9px; }
+        .ord-success p { color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px; font-size: 0.9rem; }
+
+        .ord-det {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 17px;
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .ord-det h4 { font-size: 0.77rem; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 11px; }
+
+        .od-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 0.83rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .od-row:last-child { border: none; }
+
+        /* QUICK VIEW */
+        .qv-content { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+
+        .qv-img {
+            height: 210px;
+            background: linear-gradient(135deg, #1a1000, #0d0800);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6.5rem;
+        }
+
+        .qv-cat { font-size: 0.72rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 7px; }
+        .qv-name { font-size: 1.35rem; font-weight: 800; margin-bottom: 9px; }
+        .qv-desc { font-size: 0.83rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 13px; }
+        .qv-price { font-size: 1.9rem; font-weight: 800; color: var(--accent); margin-bottom: 18px; }
+
+        .qv-acts { display: flex; gap: 9px; }
+
+        .qv-add {
+            flex: 1;
+            padding: 11px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: none;
+            border-radius: 11px;
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.25s;
+        }
+
+        .qv-add:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(200,134,10,0.38); }
+
+        .qv-wish {
+            padding: 11px 15px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: all 0.25s;
+        }
+
+        .qv-wish:hover { border-color: var(--accent); color: #e74c3c; }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .nav-links { display: none; }
+            .feat-grid { grid-template-columns: 1fr 1fr; }
+            .testi-grid { grid-template-columns: 1fr; }
+            .footer { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .hero { padding: 40px 22px; }
+            .hero h1 { font-size: 2.5rem; }
+            .sec { padding: 50px 18px; }
+            .cart-side,.wish-side { width: 100%; right: -100%; }
+            .qv-content { grid-template-columns: 1fr; }
+            .footer { grid-template-columns: 1fr; padding: 36px 18px; }
+            .ck-form-row { grid-template-columns: 1fr; }
+        }
+
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body>
+
+<!-- NOTIFICATIONS -->
+<div id="notifBox"></div>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+    <div class="ld-icon">🍫</div>
+    <div class="ld-bar"><div class="ld-fill"></div></div>
+    <div class="ld-text">Loading ChocoLux...</div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+    <div class="login-box">
+        <div class="login-logo">
+            <span class="lg-ico">🍫</span>
+            <h1>CHOCOLUX</h1>
+            <p>PREMIUM CHOCOLATE EXPERIENCE</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+            <button class="tab-btn" id="tabReg" onclick="switchTab('reg')">Register</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div class="f-panel active" id="pLogin">
+            <div class="fg">
+                <label>Email Address</label>
+                <div class="iw">
+                    <span class="ii">📧</span>
+                    <input type="email" id="lEmail" class="fi" placeholder="yourname@email.com">
+                </div>
+            </div>
+            <div class="fg">
+                <label>Password</label>
+                <div class="iw">
+                    <span class="ii">🔒</span>
+                    <input type="password" id="lPass" class="fi" placeholder="Enter your password">
+                    <button class="eye-btn" onclick="toggleEye('lPass',this)">👁️</button>
+                </div>
+            </div>
+            <div class="forgot"><a onclick="showNotif('info','Reset Link','Check your email for the reset link 📬','📬')">Forgot password?</a></div>
+            <button class="sub-btn" onclick="doLogin()">Sign In to ChocoLux</button>
+            <div class="divider">or continue with</div>
+            <div class="social-row">
+                <button class="soc-btn" onclick="socialLogin('Google')">🌐 Google</button>
+                <button class="soc-btn" onclick="socialLogin('Facebook')">📘 Facebook</button>
+            </div>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div class="f-panel" id="pReg">
+            <div class="fg">
+                <label>Full Name</label>
+                <div class="iw">
+                    <span class="ii">👤</span>
+                    <input type="text" id="rName" class="fi" placeholder="Your Full Name">
+                </div>
+            </div>
+            <div class="fg">
+                <label>Email Address</label>
+                <div class="iw">
+                    <span class="ii">📧</span>
+                    <input type="email" id="rEmail" class="fi" placeholder="yourname@email.com">
+                </div>
+            </div>
+            <div class="fg">
+                <label>Password</label>
+                <div class="iw">
+                    <span class="ii">🔒</span>
+                    <input type="password" id="rPass" class="fi" placeholder="Create a strong password">
+                    <button class="eye-btn" onclick="toggleEye('rPass',this)">👁️</button>
+                </div>
+            </div>
+            <div class="fg">
+                <label>Confirm Password</label>
+                <div class="iw">
+                    <span class="ii">🔒</span>
+                    <input type="password" id="rConf" class="fi" placeholder="Repeat your password">
+                </div>
+            </div>
+            <button class="sub-btn" onclick="doRegister()">Create My Account</button>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN SITE -->
+<div id="mainSite">
+
+    <!-- PROMO BAR -->
+    <div class="promo-bar">
+        🍫 FREE DELIVERY on orders above ₹999 &nbsp;|&nbsp; Use code CHOCO20 for 20% OFF &nbsp;|&nbsp; 🎁 Gift wrapping available &nbsp;|&nbsp; ⭐ Premium Belgian chocolates
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a class="nav-brand" href="#hero">
+            <span class="b-ico">🍫</span>
+            <span class="b-name">CHOCOLUX</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a onclick="scrollTo('prodSec')">Shop</a></li>
+            <li><a onclick="scrollTo('featSec')">About</a></li>
+            <li><a onclick="scrollTo('testiSec')">Reviews</a></li>
+            <li><a onclick="scrollTo('nlSec')">Contact</a></li>
+        </ul>
+
+        <div class="nav-right">
+            <div class="srch-box">
+                <span>🔍</span>
+                <input type="text" placeholder="Search chocolates..." id="srchInp" oninput="doSearch()">
+            </div>
+
+            <div class="ni-btn" onclick="openWishlist()" title="Wishlist">
+                ❤️
+                <span class="n-badge" id="wBadge">0</span>
+            </div>
+
+            <div class="ni-btn" onclick="openCart()" title="Cart">
+                🛒
+                <span class="n-badge" id="cBadge">0</span>
+            </div>
+
+            <div class="u-btn" onclick="toggleDD()" id="uBtn">
+                <div class="u-ava" id="uAva">J</div>
+                <span class="u-name" id="uName">User</span>
+                <span style="font-size:0.7rem;color:var(--text-muted)">▾</span>
+
+                <div class="u-dd" id="uDD">
+                    <div class="dd-head">
+                        <div class="dd-nm" id="ddNm">User</div>
+                        <div class="dd-em" id="ddEm">user@email.com</div>
+                    </div>
+                    <div class="dd-item" onclick="showNotif('info','Profile','Profile feature coming soon! 👤','👤')">👤 My Profile</div>
+                    <div class="dd-item" onclick="showNotif('info','Orders','Your order history is empty 📦','📦')">📦 My Orders</div>
+                    <div class="dd-item" onclick="openWishlist()">❤️ Wishlist</div>
+                    <div class="dd-item" onclick="showPts()">⭐ Loyalty Points</div>
+                    <div class="dd-item red" onclick="doLogout()">🚪 Sign Out</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="hero-txt">
+            <div class="hero-pill">✨ Artisan Premium Collection 2024</div>
+            <h1>Indulge in<br><span class="gold">Pure Chocolate</span><br>Perfection</h1>
+            <p>Experience the world's finest chocolates, crafted by master chocolatiers using ethically sourced cacao beans from across the globe.</p>
+            <div class="hero-btns">
+                <button class="btn-gold" onclick="scrollTo('prodSec')">Shop Now 🍫</button>
+                <button class="btn-ghost" onclick="showNotif('info','Gift Sets','Explore our luxury gift collections! 🎁','🎁')">Gift Sets 🎁</button>
+            </div>
+            <div class="hero-stats">
+                <div>
+                    <span class="stat-val">50+</span>
+                    <span class="stat-lbl">Varieties</span>
+                </div>
+                <div>
+                    <span class="stat-val">15K+</span>
+                    <span class="stat-lbl">Happy Customers</span>
+                </div>
+                <div>
+                    <span class="stat-val">25</span>
+                    <span class="stat-lbl">Countries</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-deco">🍫</div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="sec" id="prodSec">
+        <div class="sec-hd">
+            <div class="sec-pill">🍫 Our Collection</div>
+            <h2 class="sec-title">Premium Chocolates</h2>
+            <p class="sec-sub">Discover our handcrafted selection of the world's finest chocolates</p>
+        </div>
+
+        <!-- FLASH SALE -->
+        <div class="flash-bar">
+            <div class="fl-left">
+                <div class="fl-ico">⚡</div>
+                <div>
+                    <div class="fl-title">Flash Sale!</div>
+                    <div class="fl-sub">Up to 40% off on selected items — Limited time!</div>
+                </div>
+            </div>
+            <div class="countdown">
+                <div class="cd-unit">
+                    <span class="cd-val" id="cdH">04</span>
+                    <span class="cd-lbl">Hours</span>
+                </div>
+                <span class="cd-sep">:</span>
+                <div class="cd-unit">
+                    <span class="cd-val" id="cdM">32</span>
+                    <span class="cd-lbl">Mins</span>
+                </div>
+                <span class="cd-sep">:</span>
+                <div class="cd-unit">
+                    <span class="cd-val" id="cdS">45</span>
+                    <span class="cd-lbl">Secs</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="cat-filter">
+            <button class="cat-btn active" onclick="filterCat('all',this)">All</button>
+            <button class="cat-btn" onclick="filterCat('dark',this)">Dark Chocolate</button>
+            <button class="cat-btn" onclick="filterCat('milk',this)">Milk Chocolate</button>
+            <button class="cat-btn" onclick="filterCat('white',this)">White Chocolate</button>
+            <button class="cat-btn" onclick="filterCat('truffle',this)">Truffles</button>
+            <button class="cat-btn" onclick="filterCat('gift',this)">Gift Boxes</button>
+        </div>
+
+        <div class="prod-grid" id="prodGrid"></div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="sec dark" id="featSec">
+        <div class="sec-hd">
+            <div class="sec-pill">💎 Why ChocoLux</div>
+            <h2 class="sec-title">The ChocoLux Difference</h2>
+            <p class="sec-sub">We believe every chocolate deserves to be an experience</p>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card"><span class="f-ico">🌱</span><div class="f-title">Ethically Sourced</div><div class="f-desc">All cacao sourced directly from sustainable farms, supporting local communities.</div></div>
+            <div class="feat-card"><span class="f-ico">🎨</span><div class="f-title">Artisan Crafted</div><div class="f-desc">Each piece handcrafted by master chocolatiers with decades of experience.</div></div>
+            <div class="feat-card"><span class="f-ico">🚚</span><div class="f-title">Temperature Controlled</div><div class="f-desc">Special insulated packaging ensures your chocolates arrive in perfect condition.</div></div>
+            <div class="feat-card"><span class="f-ico">🎁</span><div class="f-title">Luxury Packaging</div><div class="f-desc">Every order comes beautifully packaged, perfect for gifting or self-indulgence.</div></div>
+            <div class="feat-card"><span class="f-ico">⭐</span><div class="f-title">Loyalty Rewards</div><div class="f-desc">Earn Choco Points with every purchase and redeem for exclusive discounts.</div></div>
+            <div class="feat-card"><span class="f-ico">🔄</span><div class="f-title">Easy Returns</div><div class="f-desc">Not satisfied? Our 30-day hassle-free return policy has you covered.</div></div>
+            <div class="feat-card"><span class="f-ico">🌍</span><div class="f-title">Pan India Shipping</div><div class="f-desc">We deliver to every corner of India with express shipping available.</div></div>
+            <div class="feat-card"><span class="f-ico">🍃</span><div class="f-title">No Preservatives</div><div class="f-desc">100% natural ingredients with no artificial preservatives or additives.</div></div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="sec" id="testiSec">
+        <div class="sec-hd">
+            <div class="sec-pill">💬 Reviews</div>
+            <h2 class="sec-title">What Chocolate Lovers Say</h2>
+            <p class="sec-sub">Don't just take our word for it</p>
+        </div>
+        <div class="testi-grid">
+            <div class="testi-card">
+                <div class="t-quote">"</div>
+                <div class="t-text">The Belgian Dark Truffle collection is absolutely divine! I've tried chocolates from all over and ChocoLux is truly in a class of its own. Worth every rupee!</div>
+                <div class="t-author">
+                    <div class="a-ava">🧑</div>
+                    <div><div class="a-name">Priya Sharma</div><div class="a-role">⭐⭐⭐⭐⭐ Verified Buyer</div></div>
+                </div>
+            </div>
+            <div class="testi-card">
+                <div class="t-quote">"</div>
+                <div class="t-text">Ordered the gift box for my wife's birthday. The packaging was stunning and the chocolates melted in our mouths. Delivery was super fast!</div>
+                <div class="t-author">
+                    <div class="a-ava">👨</div>
+                    <div><div class="a-name">Rahul Mehta</div><div class="a-role">⭐⭐⭐⭐⭐ Verified Buyer</div></div>
+                </div>
+            </div>
+            <div class="testi-card">
+                <div class="t-quote">"</div>
+                <div class="t-text">The loyalty program is fantastic! Earned enough points for a free box. Customer service is exceptional too. Truly premium experience at great value!</div>
+                <div class="t-author">
+                    <div class="a-ava">👩</div>
+                    <div><div class="a-name">Anjali Patel</div><div class="a-role">⭐⭐⭐⭐⭐ Verified Buyer</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <div class="newsletter" id="nlSec">
+        <div class="sec-pill" style="margin:0 auto 14px">📧 Newsletter</div>
+        <h2>Join the <span style="color:var(--accent)">ChocoLux</span> Family</h2>
+        <p>Get exclusive deals, new arrivals & chocolate inspiration delivered to your inbox</p>
+        <div class="nl-form">
+            <input type="email" id="nlEmail" class="nl-inp" placeholder="Enter your email address">
+            <button class="nl-btn" onclick="doSubscribe()">Subscribe 🍫</button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer">
+            <div>
+                <div class="fb-name"><span>🍫</span> CHOCOLUX</div>
+                <div class="fb-desc">Premium artisan chocolates crafted with passion and the finest ingredients. Delivering pure chocolate perfection across India since 2020.</div>
+                <div class="soc-icons">
+                    <div class="si" onclick="showNotif('info','Instagram','Follow us @chocolux.in 📸','📸')">📸</div>
+                    <div class="si" onclick="showNotif('info','Facebook','Like us on Facebook 📘','📘')">📘</div>
+                    <div class="si" onclick="showNotif('info','Twitter','Follow us on Twitter 🐦','🐦')">🐦</div>
+                    <div class="si" onclick="showNotif('info','YouTube','Watch us on YouTube 📺','📺')">📺</div>
+                </div>
+            </div>
+            <div class="fc">
+                <h4>Shop</h4>
+                <ul class="fl">
+                    <li><a>Dark Chocolate</a></li>
+                    <li><a>Milk Chocolate</a></li>
+                    <li><a>White Chocolate</a></li>
+                    <li><a>Truffles</a></li>
+                    <li><a>Gift Boxes</a></li>
+                </ul>
+            </div>
+            <div class="fc">
+                <h4>Company</h4>
+                <ul class="fl">
+                    <li><a>About Us</a></li>
+                    <li><a>Our Story</a></li>
+                    <li><a>Sustainability</a></li>
+                    <li><a>Careers</a></li>
+                </ul>
+            </div>
+            <div class="fc">
+                <h4>Support</h4>
+                <ul class="fl">
+                    <li><a>Help Center</a></li>
+                    <li><a>Shipping Info</a></li>
+                    <li><a>Returns</a></li>
+                    <li><a>Track Order</a></li>
+                    <li><a>Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-btm">© 2024 ChocoLux Premium Chocolates. All rights reserved. | Made with ❤️ and 🍫 in India</div>
+    </footer>
+
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-side" id="cartSide">
+    <div class="side-head">
+        <div class="side-title">🛒 My Cart <div class="s-cnt-badge" id="cCntBadge">0</div></div>
+        <button class="close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+        <div class="loyalty-strip">
+            <div class="ls-left">
+                <div class="ls-ico">⭐</div>
+                <div>
+                    <div class="ls-lbl">Loyalty Points</div>
+                    <div class="ls-pts" id="loyPts">250 pts</div>
+                </div>
+            </div>
+            <div class="ls-info">Earn 10 pts per ₹100</div>
+        </div>
+        <div class="promo-row">
+            <input class="promo-inp" id="promoInp" placeholder="Promo code...">
+            <button class="promo-apply" onclick="applyPromo()">Apply</button>
+        </div>
+        <div class="cart-summary">
+            <div class="sum-row"><span>Subtotal</span><span id="sumSub">₹0.00</span></div>
+            <div class="sum-row"><span>Delivery</span><span id="sumDel">Free</span></div>
+            <div class="sum-row"><span>Discount</span><span id="sumDis" style="color:var(--success)">-₹0.00</span></div>
+            <div class="sum-row total"><span>Total</span><span id="sumTot">₹0.00</span></div>
+        </div>
+        <button class="ck-btn" onclick="openCheckout()">🔒 Secure Checkout</button>
+    </div>
+</div>
+
+<!-- WISHLIST SIDEBAR -->
+<div class="wish-side" id="wishSide">
+    <div class="side-head">
+        <div class="side-title">❤️ Wishlist <div class="s-cnt-badge" id="wCntBadge">0</div></div>
+        <button class="close-btn" onclick="closeWishlist()">✕</button>
+    </div>
+    <div class="cart-items" id="wishItems"></div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-ov" id="ckModal">
+    <div class="modal" style="width:520px">
+        <div class="modal-head">
+            <div class="modal-ttl" id="ckTitle">🔒 Checkout</div>
+            <button class="close-btn" onclick="closeCheckout()">✕</button>
+        </div>
+        <div id="ckContent"></div>
+    </div>
+</div>
+
+<!-- QUICK VIEW MODAL -->
+<div class="modal-ov" id="qvModal" onclick="closeQV()">
+    <div class="modal" style="width:580px" onclick="event.stopPropagation()">
+        <div class="modal-head">
+            <div class="modal-ttl">Quick View</div>
+            <button class="close-btn" onclick="closeQV()">✕</button>
+        </div>
+        <div id="qvContent"></div>
+    </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+<script>
+// ============================================================
+//  DATA — All prices in Indian Rupees
+// ============================================================
+var products = [
+    {id:1, name:"Belgian Dark Truffle",   cat:"truffle", price:1999, old:2799, emo:"🍫", desc:"Rich 72% dark chocolate truffles with velvety ganache centre", rating:4.9, rev:284, badge:"hot"},
+    {id:2, name:"Swiss Milk Delight",     cat:"milk",    price:1599, old:null, emo:"🍬", desc:"Smooth alpine milk chocolate with creamy hazelnut filling",   rating:4.8, rev:189, badge:"new"},
+    {id:3, name:"White Velvet Collection",cat:"white",   price:1799, old:2299, emo:"🤍", desc:"Premium white chocolate with vanilla bean and raspberry swirl",rating:4.7, rev:142, badge:"sale"},
+    {id:4, name:"70% Dark Amaro",         cat:"dark",    price:1299, old:null, emo:"🖤", desc:"Intense single-origin 70% dark chocolate with citrus notes",   rating:4.9, rev:367, badge:null},
+    {id:5, name:"Luxury Gift Box",        cat:"gift",    price:3999, old:5499, emo:"🎁", desc:"Curated collection of 24 premium chocolates in gift packaging", rating:5.0, rev:523, badge:"hot"},
+    {id:6, name:"Salted Caramel Praline", cat:"milk",    price:1749, old:null, emo:"🍮", desc:"Belgian milk chocolate with sea salt caramel praline filling",  rating:4.8, rev:215, badge:"new"},
+    {id:7, name:"Dark Raspberry Bark",    cat:"dark",    price:1199, old:1599, emo:"🫐", desc:"70% dark chocolate bark with freeze-dried raspberries",         rating:4.6, rev:98,  badge:"sale"},
+    {id:8, name:"Champagne Truffles",     cat:"truffle", price:2499, old:null, emo:"🥂", desc:"Elegant milk chocolate truffles infused with fine champagne",   rating:4.9, rev:176, badge:"limited"},
+    {id:9, name:"Matcha White Bar",       cat:"white",   price:1499, old:null, emo:"🍵", desc:"White chocolate infused with ceremonial grade Japanese matcha", rating:4.7, rev:134, badge:"new"},
+    {id:10,name:"Almond Rocher",          cat:"milk",    price:1899, old:2399, emo:"🌰", desc:"Crispy wafer shell with praline and whole roasted almonds",     rating:4.8, rev:298, badge:"sale"},
+    {id:11,name:"85% Extra Dark",         cat:"dark",    price:1349, old:null, emo:"⬛", desc:"Bold 85% single origin dark chocolate for the connoisseur",     rating:4.7, rev:201, badge:null},
+    {id:12,name:"Birthday Gift Tower",    cat:"gift",    price:6499, old:7999, emo:"🎂", desc:"Magnificent tower with 48 assorted premium chocolates",          rating:5.0, rev:412, badge:"hot"}
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+var cart      = [];
+var wishlist  = [];
+var curUser   = null;
+var discount  = 0;
+var loyPts    = 250;
+var cdSecs    = 4*3600 + 32*60 + 45;
+var selPay    = 'card';
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function inr(n){ return '₹' + n.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function scrollTo(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+// ============================================================
+//  LOADING
+// ============================================================
+window.addEventListener('load', function(){
+    setTimeout(function(){
+        var ls = document.getElementById('loadingScreen');
+        ls.style.opacity = '0';
+        setTimeout(function(){ ls.style.display='none'; }, 500);
+    }, 2000);
+});
+
+// ============================================================
+//  LOGIN / REGISTER
+// ============================================================
+function switchTab(t){
+    document.getElementById('tabLogin').classList.toggle('active', t==='login');
+    document.getElementById('tabReg').classList.toggle('active',   t==='reg');
+    document.getElementById('pLogin').classList.toggle('active',   t==='login');
+    document.getElementById('pReg').classList.toggle('active',     t==='reg');
+}
+
+function toggleEye(id,btn){
+    var inp = document.getElementById(id);
+    if(inp.type==='password'){ inp.type='text'; btn.textContent='🙈'; }
+    else { inp.type='password'; btn.textContent='👁️'; }
+}
+
+async function doLogin() {
+    const email = document.getElementById("lEmail").value;
+    const password = document.getElementById("lPass").value;
+
+    const res = await fetch("http://localhost:5000/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        alert("Login Successful");
+
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("mainSite").style.display = "block";
+
+        document.getElementById("uName").innerText = data.user.name;
+    } else {
+        alert("Invalid credentials");
+    }
+}
+
+async function doRegister() {
+    const name = document.getElementById("rName").value;
+    const email = document.getElementById("rEmail").value;
+    const password = document.getElementById("rPass").value;
+
+    const res = await fetch("http://localhost:5000/register", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email, password })
+    });
+
+    const data = await res.json();
+
+    alert(data.message);
+}
+
+function socialLogin(p){
+    curUser = {name:'Demo User', email:'demo@gmail.com'};
+    showNotif('success',p+' Login','Signed in via '+p+' 🎉','🌐');
+    setTimeout(enterSite, 900);
+}
+
+function enterSite(){
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('mainSite').style.display  = 'block';
+    document.getElementById('uAva').textContent  = curUser.name.charAt(0).toUpperCase();
+    document.getElementById('uName').textContent = curUser.name.split(' ')[0];
+    document.getElementById('ddNm').textContent  = curUser.name;
+    document.getElementById('ddEm').textContent  = curUser.email;
+    renderProds(products);
+    startCD();
+    setTimeout(function(){ showNotif('info','New Arrival!','Champagne Truffles are back in stock 🥂','🆕'); }, 2500);
+}
+
+function doLogout(){
+    cart=[]; wishlist=[]; discount=0; loyPts=250;
+    document.getElementById('mainSite').style.display  = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+    updateCartBadge();
+    showNotif('info','Signed Out','See you soon! 👋','🍫');
+}
+
+// ============================================================
+//  PRODUCTS
+// ============================================================
+function renderProds(list){
+    var g = document.getElementById('prodGrid');
+    if(!list.length){
+        g.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:55px;color:var(--text-muted)"><div style="font-size:3rem;margin-bottom:13px">🔍</div><p>No chocolates found.</p></div>';
+        return;
+    }
+    g.innerHTML = list.map(function(p){
+        var badgeHtml = '';
+        if(p.badge==='hot')     badgeHtml='<span class="p-tag t-hot">🔥 Hot</span>';
+        else if(p.badge==='new') badgeHtml='<span class="p-tag t-new">✨ New</span>';
+        else if(p.badge==='sale')badgeHtml='<span class="p-tag t-sale">💰 Sale</span>';
+        else if(p.badge==='limited')badgeHtml='<span class="p-tag t-lim">⏳ Limited</span>';
+        var inWish = wishlist.some(function(w){return w.id===p.id;});
+        var oldHtml = p.old ? '<span class="p-old">'+inr(p.old)+'</span>' : '';
+        return '<div class="prod-card" onclick="openQV('+p.id+')">'
+            +'<div class="prod-img">'
+            +'<div class="p-badges">'+badgeHtml+'</div>'
+            +'<span class="prod-emo">'+p.emo+'</span>'
+            +'<button class="w-btn" onclick="toggleWish(event,'+p.id+')">'+(inWish?'❤️':'🤍')+'</button>'
+            +'</div>'
+            +'<div class="prod-info">'
+            +'<div class="p-cat">'+p.cat.charAt(0).toUpperCase()+p.cat.slice(1)+'</div>'
+            +'<div class="p-name">'+p.name+'</div>'
+            +'<div class="p-desc">'+p.desc+'</div>'
+            +'<div class="p-rating"><span class="stars">⭐⭐⭐⭐⭐</span><span class="r-num">'+p.rating+'</span><span class="r-cnt">('+p.rev+')</span></div>'
+            +'<div class="p-foot">'
+            +'<div class="p-price-wrap"><span class="p-price">'+inr(p.price)+'</span>'+oldHtml+'</div>'
+            +'<button class="add-btn" onclick="addToCart(event,'+p.id+')">🛒 Add</button>'
+            +'</div></div></div>';
+    }).join('');
+}
+
+function filterCat(cat, btn){
+    document.querySelectorAll('.cat-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    var list = cat==='all' ? products : products.filter(function(p){return p.cat===cat;});
+    renderProds(list);
+}
+
+function doSearch(){
+    var q = document.getElementById('srchInp').value.toLowerCase();
+    var list = products.filter(function(p){
+        return p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+    });
+    renderProds(list);
+}
+
+// ============================================================
+//  CART
+// ============================================================
+function addToCart(e, id){
+    e.stopPropagation();
+    var p = products.find(function(x){return x.id===id;});
+    var ex = cart.find(function(x){return x.id===id;});
+    if(ex){ ex.qty++; }
+    else { cart.push({id:p.id,name:p.name,price:p.price,emo:p.emo,qty:1}); }
+    loyPts += Math.floor(p.price/100)*10;
+    document.getElementById('loyPts').textContent = loyPts+' pts';
+    updateCartBadge();
+    renderCartItems();
+    showNotif('success','Added to Cart!',p.name+' added to your cart 🛒','🍫');
+    var btn = e.currentTarget;
+    var orig = btn.innerHTML;
+    btn.innerHTML = '✅ Added!';
+    btn.style.background = 'var(--success)';
+    setTimeout(function(){ btn.innerHTML=orig; btn.style.background=''; }, 1400);
+}
+
+function removeFromCart(id){
+    cart = cart.filter(function(x){return x.id!==id;});
+    updateCartBadge();
+    renderCartItems();
+    showNotif('warning','Removed','Item removed from cart','🗑️');
+}
+
+function changeQty(id, d){
+    var item = cart.find(function(x){return x.id===id;});
+    if(!item) return;
+    item.qty += d;
+    if(item.qty <= 0){ removeFromCart(id); return; }
+    updateCartBadge();
+    renderCartItems();
+}
+
+function updateCartBadge(){
+    var tot = cart.reduce(function(a,c){return a+c.qty;},0);
+    var cb = document.getElementById('cBadge');
+    var ccb = document.getElementById('cCntBadge');
+    cb.style.display = tot>0 ? 'flex' : 'none';
+    cb.textContent = tot>99?'99+':tot;
+    ccb.textContent = tot;
+
+    var wt = wishlist.length;
+    var wb = document.getElementById('wBadge');
+    var wcb= document.getElementById('wCntBadge');
+    wb.style.display = wt>0 ? 'flex' : 'none';
+    wb.textContent = wt;
+    wcb.textContent = wt;
+}
+
+function renderCartItems(){
+    var c = document.getElementById('cartItems');
+    if(!cart.length){
+        c.innerHTML='<div class="cart-empty"><span class="ce-ico">🍫</span><p class="ce-txt">Your cart is empty<br><small>Add some chocolates!</small></p></div>';
+        updateSummary();
+        return;
+    }
+    c.innerHTML = cart.map(function(item){
+        return '<div class="cart-item">'
+            +'<div class="ci-img">'+item.emo+'</div>'
+            +'<div class="ci-det">'
+            +'<div class="ci-name">'+item.name+'</div>'
+            +'<div class="ci-price">'+inr(item.price*item.qty)+'</div>'
+            +'<div class="qty-ctrl">'
+            +'<button class="q-btn" onclick="changeQty('+item.id+',-1)">−</button>'
+            +'<span class="q-val">'+item.qty+'</span>'
+            +'<button class="q-btn" onclick="changeQty('+item.id+',1)">+</button>'
+            +'</div></div>'
+            +'<button class="rm-btn" onclick="removeFromCart('+item.id+')">🗑️</button>'
+            +'</div>';
+    }).join('');
+    updateSummary();
+}
+
+function updateSummary(){
+    var sub  = cart.reduce(function(a,c){return a+c.price*c.qty;},0);
+    var del  = sub >= 999 ? 0 : 79;
+    var dis  = discount>0 ? Math.floor(sub*discount) : 0;
+    var tot  = sub + del - dis;
+    document.getElementById('sumSub').textContent = inr(sub);
+    document.getElementById('sumDel').textContent = del===0 ? '✅ Free' : inr(del);
+    document.getElementById('sumDis').textContent = '-'+inr(dis);
+    document.getElementById('sumTot').textContent = inr(tot);
+}
+
+function applyPromo(){
+    var code = document.getElementById('promoInp').value.trim().toUpperCase();
+    var codes = {CHOCO20:0.20, WELCOME20:0.20, SAVE10:0.10, DIWALI15:0.15};
+    if(codes[code]){
+        discount = codes[code];
+        updateSummary();
+        showNotif('success','Promo Applied!',code+' — '+(codes[code]*100)+'% discount applied! 🎉','🎉');
+    } else {
+        showNotif('error','Invalid Code','That promo code is not valid ❌','❌');
+    }
+}
+
+function openCart(){
+    renderCartItems();
+    document.getElementById('cartSide').classList.add('show');
+    document.getElementById('overlay').classList.add('show');
+}
+
+function closeCart(){
+    document.getElementById('cartSide').classList.remove('show');
+    document.getElementById('overlay').classList.remove('show');
+}
+
+// ============================================================
+//  WISHLIST
+// ============================================================
+function toggleWish(e, id){
+    e.stopPropagation();
+    var p = products.find(function(x){return x.id===id;});
+    var idx = wishlist.findIndex(function(x){return x.id===id;});
+    if(idx > -1){
+        wishlist.splice(idx,1);
+        showNotif('info','Removed',p.name+' removed from wishlist','💔');
+    } else {
+        wishlist.push(p);
+        showNotif('success','Saved!',p.name+' added to wishlist ❤️','❤️');
+    }
+    updateCartBadge();
+    renderProds(products);
+    if(document.getElementById('wishSide').classList.contains('show')) renderWishItems();
+}
+
+function renderWishItems(){
+    var c = document.getElementById('wishItems');
+    if(!wishlist.length){
+        c.innerHTML='<div class="cart-empty"><span class="ce-ico">❤️</span><p class="ce-txt">Your wishlist is empty<br><small>Save your favourites!</small></p></div>';
+        return;
+    }
+    c.innerHTML = wishlist.map(function(item){
+        return '<div class="cart-item">'
+            +'<div class="ci-img">'+item.emo+'</div>'
+            +'<div class="ci-det">'
+            +'<div class="ci-name">'+item.name+'</div>'
+            +'<div class="ci-price">'+inr(item.price)+'</div>'
+            +'<div style="display:flex;gap:8px;margin-top:8px">'
+            +'<button onclick="wishToCart('+item.id+')" style="padding:6px 12px;background:var(--accent);border:none;border-radius:8px;color:#000;font-weight:700;cursor:pointer;font-size:0.78rem">Add to Cart</button>'
+            +'<button onclick="toggleWish(event,'+item.id+')" style="padding:6px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;color:var(--text-secondary);cursor:pointer;font-size:0.78rem">Remove</button>'
+            +'</div></div></div>';
+    }).join('');
+}
+
+function wishToCart(id){
+    var p = products.find(function(x){return x.id===id;});
+    var ex = cart.find(function(x){return x.id===id;});
+    if(ex){ ex.qty++; }
+    else { cart.push({id:p.id,name:p.name,price:p.price,emo:p.emo,qty:1}); }
+    updateCartBadge();
+    renderCartItems();
+    renderWishItems();
+    showNotif('success','Added to Cart!',p.name+' moved to cart 🛒','🛒');
+}
+
+function openWishlist(){
+    renderWishItems();
+    document.getElementById('wishSide').classList.add('show');
+    document.getElementById('overlay').classList.add('show');
+    var dd = document.getElementById('uDD');
+    dd.classList.remove('show');
+}
+
+function closeWishlist(){
+    document.getElementById('wishSide').classList.remove('show');
+    document.getElementById('overlay').classList.remove('show');
+}
+
+function closeAll(){
+    closeCart();
+    closeWishlist();
+}
+
+// ============================================================
+//  QUICK VIEW
+// ============================================================
+function openQV(id){
+    var p = products.find(function(x){return x.id===id;});
+    var inWish = wishlist.some(function(w){return w.id===id;});
+    var oldHtml = p.old ? '<span style="text-decoration:line-through;color:var(--text-muted);font-size:1rem">'+inr(p.old)+'</span>' : '';
+    var discPct = p.old ? '<span style="background:var(--error);color:#fff;padding:3px 9px;border-radius:22px;font-size:0.73rem;font-weight:700">'+Math.round((1-p.price/p.old)*100)+'% OFF</span>' : '';
+    document.getElementById('qvContent').innerHTML =
+        '<div class="qv-content">'
+        +'<div class="qv-img">'+p.emo+'</div>'
+        +'<div>'
+        +'<div class="qv-cat">'+p.cat.charAt(0).toUpperCase()+p.cat.slice(1)+'</div>'
+        +'<div class="qv-name">'+p.name+'</div>'
+        +'<div style="display:flex;align-items:center;gap:7px;margin-bottom:11px"><span style="color:var(--accent)">⭐</span><span style="font-weight:700">'+p.rating+'</span><span style="color:var(--text-muted);font-size:0.78rem">('+p.rev+' reviews)</span></div>'
+        +'<div class="qv-desc">'+p.desc+'</div>'
+        +'<div style="display:flex;align-items:center;gap:11px;margin-bottom:18px"><div class="qv-price">'+inr(p.price)+'</div>'+oldHtml+discPct+'</div>'
+        +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px">'
+        +'<span style="padding:4px 10px;background:rgba(200,134,10,0.1);border:1px solid rgba(200,134,10,0.22);border-radius:22px;font-size:0.7rem;color:var(--accent)">🌱 Organic</span>'
+        +'<span style="padding:4px 10px;background:rgba(200,134,10,0.1);border:1px solid rgba(200,134,10,0.22);border-radius:22px;font-size:0.7rem;color:var(--accent)">🚫 No Preservatives</span>'
+        +'<span style="padding:4px 10px;background:rgba(200,134,10,0.1);border:1px solid rgba(200,134,10,0.22);border-radius:22px;font-size:0.7rem;color:var(--accent)">♻️ Eco Packed</span>'
+        +'</div>'
+        +'<div class="qv-acts">'
+        +'<button class="qv-add" onclick="addToCartQV('+p.id+')">🛒 Add to Cart</button>'
+        +'<button class="qv-wish" onclick="toggleWish(event,'+p.id+')">'+(inWish?'❤️':'🤍')+'</button>'
+        +'</div></div></div>';
+    document.getElementById('qvModal').classList.add('show');
+}
+
+function addToCartQV(id){
+    var p = products.find(function(x){return x.id===id;});
+    var ex = cart.find(function(x){return x.id===id;});
+    if(ex){ ex.qty++; }
+    else { cart.push({id:p.id,name:p.name,price:p.price,emo:p.emo,qty:1}); }
+    updateCartBadge();
+    renderCartItems();
+    showNotif('success','Added to Cart!',p.name+' added 🛒','🍫');
+    closeQV();
+}
+
+function closeQV(){ document.getElementById('qvModal').classList.remove('show'); }
+
+// ============================================================
+//  CHECKOUT
+// ============================================================
+function openCheckout(){
+    if(!cart.length){ showNotif('warning','Empty Cart','Add some chocolates first! 🍫','🛒'); return; }
+    closeCart();
+    var sub = cart.reduce(function(a,c){return a+c.price*c.qty;},0);
+    var del = sub>=999?0:79;
+    var dis = discount>0?Math.floor(sub*discount):0;
+    var tot = sub+del-dis;
+
+    document.getElementById('ckTitle').textContent = '🔒 Checkout';
+    document.getElementById('ckContent').innerHTML =
+        '<div style="background:var(--bg-card);border-radius:13px;padding:14px;margin-bottom:18px">'
+        +'<div style="font-size:0.77rem;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:9px">Order Summary</div>'
+        +cart.map(function(i){return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:0.83rem"><span>'+i.emo+' '+i.name+' ×'+i.qty+'</span><span style="color:var(--accent)">'+inr(i.price*i.qty)+'</span></div>';}).join('')
+        +'<div style="display:flex;justify-content:space-between;margin-top:9px;font-weight:800;font-size:0.95rem"><span>Total</span><span style="color:var(--accent)">'+inr(tot)+'</span></div>'
+        +'</div>'
+        +'<div class="ck-form">'
+        +'<div class="ck-form-row">'
+        +'<div class="ck-field"><label>First Name</label><input class="ck-inp" id="ckFN" placeholder="Rahul" value="'+(curUser?curUser.name.split(' ')[0]:'')+'"></div>'
+        +'<div class="ck-field"><label>Last Name</label><input class="ck-inp" id="ckLN" placeholder="Sharma"></div>'
+        +'</div>'
+        +'<div class="ck-field"><label>Email Address</label><input class="ck-inp" id="ckEM" type="email" placeholder="rahul@example.com" value="'+(curUser?curUser.email:'')+'"></div>'
+        +'<div class="ck-field"><label>Mobile Number</label><input class="ck-inp" id="ckPH" placeholder="+91 98765 43210"></div>'
+        +'<div class="ck-field"><label>Delivery Address</label><input class="ck-inp" id="ckAD" placeholder="House No., Street, Area"></div>'
+        +'<div class="ck-form-row">'
+        +'<div class="ck-field"><label>City</label><input class="ck-inp" id="ckCI" placeholder="Mumbai"></div>'
+        +'<div class="ck-field"><label>PIN Code</label><input class="ck-inp" id="ckZP" placeholder="400001"></div>'
+        +'</div>'
+        +'<div class="ck-field"><label>Payment Method</label>'
+        +'<div class="pay-methods">'
+        +'<div class="pay-m sel" id="pm-card" onclick="selPayM(this,\'card\')">💳<span>Card / UPI</span></div>'
+        +'<div class="pay-m" id="pm-cod" onclick="selPayM(this,\'cod\')">💵<span>Cash on Delivery</span></div>'
+        +'<div class="pay-m" id="pm-emi" onclick="selPayM(this,\'emi\')">🏦<span>EMI</span></div>'
+        +'</div></div>'
+        +'<button class="order-btn" onclick="placeOrder()">🎁 Place Order — '+inr(tot)+'</button>'
+        +'</div>';
+
+    document.getElementById('ckModal').classList.add('show');
+}
+
+function selPayM(el, method){
+    document.querySelectorAll('.pay-m').forEach(function(m){m.classList.remove('sel');});
+    el.classList.add('sel');
+    selPay = method;
+}
+
+function placeOrder(){
+    var fn = document.getElementById('ckFN').value.trim();
+    var em = document.getElementById('ckEM').value.trim();
+    var ad = document.getElementById('ckAD').value.trim();
+    if(!fn||!em||!ad){ showNotif('error','Missing Info','Please fill in all required fields','⚠️'); return; }
+    if(!validEmail(em)){ showNotif('error','Invalid Email','Please enter a valid email address','❌'); return; }
+
+    var orderId = 'CL'+Date.now().toString().slice(-6);
+    var sub = cart.reduce(function(a,c){return a+c.price*c.qty;},0);
+    var del = sub>=999?0:79;
+    var dis = discount>0?Math.floor(sub*discount):0;
+    var tot = sub+del-dis;
+    var earnPts = Math.floor(tot/100)*10;
+    var snap = cart.slice();
+
+    fakeEmail(em,'Order Confirmed #'+orderId+' 🍫',
+        'Dear '+fn+', your order #'+orderId+' has been confirmed!\n'
+        +'Items: '+snap.map(function(i){return i.name+' ×'+i.qty;}).join(', ')
+        +'\nTotal: '+inr(tot)
+        +'\nPoints Earned: +'+earnPts
+        +'\nEstimated Delivery: 2-5 business days');
+
+    cart=[]; discount=0;
+    loyPts += earnPts;
+    document.getElementById('loyPts').textContent = loyPts+' pts';
+    updateCartBadge();
+    renderCartItems();
+
+    document.getElementById('ckTitle').textContent = '✅ Order Placed!';
+    document.getElementById('ckContent').innerHTML =
+        '<div class="ord-success">'
+        +'<span class="suc-ani">🎉</span>'
+        +'<h2>Order Confirmed!</h2>'
+        +'<p>Your order <strong>#'+orderId+'</strong> has been placed successfully.<br>A confirmation email has been sent to <strong>'+em+'</strong></p>'
+        +'<div class="ord-det">'
+        +'<h4>Order Details</h4>'
+        +'<div class="od-row"><span>Order ID</span><span style="color:var(--accent)">#'+orderId+'</span></div>'
+        +'<div class="od-row"><span>Total Amount</span><span style="color:var(--accent)">'+inr(tot)+'</span></div>'
+        +'<div class="od-row"><span>Points Earned</span><span style="color:var(--accent)">+'+earnPts+' pts ⭐</span></div>'
+        +'<div class="od-row"><span>Delivery</span><span>2-5 Business Days 📦</span></div>'
+        +'<div class="od-row"><span>Payment</span><span>'+(selPay==='card'?'💳 Card / UPI':selPay==='cod'?'💵 Cash on Delivery':'🏦 EMI')+'</span></div>'
+        +'</div>'
+        +'<button onclick="closeCheckout()" style="width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;border-radius:13px;color:#000;font-weight:700;cursor:pointer;font-size:0.93rem">Continue Shopping 🍫</button>'
+        +'</div>';
+
+    showNotif('success','Order Placed! 🎉','Order #'+orderId+' confirmed! Email sent.','📧');
+    showNotif('info','Points Earned!','+'+earnPts+' Choco Points added! ⭐','⭐');
+}
+
+function closeCheckout(){ document.getElementById('ckModal').classList.remove('show'); }
+
+// ============================================================
+//  USER DROPDOWN
+// ============================================================
+function toggleDD(){
+    document.getElementById('uDD').classList.toggle('show');
+}
+
+document.addEventListener('click', function(e){
+    var btn = document.getElementById('uBtn');
+    if(btn && !btn.contains(e.target)){
+        document.getElementById('uDD').classList.remove('show');
+    }
+});
+
+function showPts(){
+    showNotif('info','Loyalty Points','You have '+loyPts+' Choco Points! Redeem for discounts ⭐','⭐');
+    document.getElementById('uDD').classList.remove('show');
+}
+
+// ============================================================
+//  NEWSLETTER
+// ============================================================
+function doSubscribe(){
+    var em = document.getElementById('nlEmail').value.trim();
+    if(!validEmail(em)){ showNotif('error','Invalid Email','Please enter a valid email address','❌'); return; }
+    fakeEmail(em,'Welcome to ChocoLux Newsletter! 🍫','Thank you for subscribing! Use code NEWSLETTER15 for 15% off your next order.');
+    document.getElementById('nlEmail').value='';
+    showNotif('success','Subscribed! 🎉','Welcome to the ChocoLux family! Check your email.','📧');
+}
+
+// ============================================================
+//  COUNTDOWN
+// ============================================================
+function startCD(){
+    setInterval(function(){
+        if(cdSecs<=0) cdSecs=24*3600;
+        cdSecs--;
+        var h=Math.floor(cdSecs/3600);
+        var m=Math.floor((cdSecs%3600)/60);
+        var s=cdSecs%60;
+        var el=function(id,v){var e=document.getElementById(id);if(e)e.textContent=String(v).padStart(2,'0');};
+        el('cdH',h); el('cdM',m); el('cdS',s);
+    },1000);
+}
+
+// ============================================================
+//  FAKE EMAIL (simulation — replace with EmailJS / backend)
+// ============================================================
+function fakeEmail(to, subject, body){
+    console.log('--- EMAIL SIMULATION ---');
+    console.log('TO     :', to);
+    console.log('SUBJECT:', subject);
+    console.log('BODY   :', body);
+    showNotif('info','Email Sent 📧','Confirmation sent to '+to,'📬');
+}
+
+// ============================================================
+//  NOTIFICATIONS
+// ============================================================
+function showNotif(type, title, msg, ico){
+    var box = document.getElementById('notifBox');
+    var n = document.createElement('div');
+    n.className = 'notif '+type;
+    n.innerHTML =
+        '<div class="n-ico">'+ico+'</div>'
+        +'<div class="n-body"><div class="n-title">'+title+'</div><div class="n-msg">'+msg+'</div></div>'
+        +'<button class="n-x" onclick="this.parentElement.remove()">✕</button>'
+        +'<div class="n-bar"></div>';
+    box.appendChild(n);
+    setTimeout(function(){
+        n.style.transition='all 0.3s';
+        n.style.opacity='0';
+        n.style.transform='translateX(80px)';
+        setTimeout(function(){n.remove();},300);
+    },4000);
+}
+</script>
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDD8JJoTQgzSgr0FKt_ghF6ClC7baWQqJg",
+  authDomain: "chocolate-97d5a.firebaseapp.com",
+  projectId: "chocolate-97d5a",
+  storageBucket: "chocolate-97d5a.firebasestorage.app",
+  messagingSenderId: "313376816804",
+  appId: "1:313376816804:web:efab806bb4d6da56b67031",
+  measurementId: "G-G2QGK8Q7GD"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+</body>
+</html>
